@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ufc-fight-prediction"
+version = "1.0.0"
+description = "UFC fight outcome prediction model and matchup predictor."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Subhi Alloush", email = "suao23@student.bth.se" },
+    { name = "Omar Idris", email = "omid23@student.bth.se" },
+]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+ufc-predict = "ufc_predictor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

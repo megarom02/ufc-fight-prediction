@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UFC Fight Predictor</title>
+  <meta name="description" content="Predict UFC matchups using historical fight stats (1994-2025)." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-name">UFC Fight Predictor</span>
+      </div>
+      <nav class="header-links" aria-label="Project links">
+        <a href="report/UFC_Fight_Outcome_Prediction_Report.pdf" download="UFC_Fight_Outcome_Prediction_Report.pdf" class="nav-link nav-link-primary">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.5v7.5"/>
+            <path d="M5 7.25L8 10.25l3-3"/>
+            <path d="M2.5 11.75v1a1.25 1.25 0 0 0 1.25 1.25h8.5a1.25 1.25 0 0 0 1.25-1.25v-1"/>
+          </svg>
+          Download Report
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <h1>Predict Any UFC Matchup</h1>
+      <p class="hero-sub">
+        Pick two fighters from <span id="roster-count">2,600+</span> UFC fighters (1994-2025) to see predicted win probabilities.
+      </p>
+      <div class="quick-picks" aria-label="Featured matchups">
+        <span class="quick-label">Try:</span>
+        <button type="button" class="chip" data-a="Islam Makhachev" data-b="Ilia Topuria">Makhachev vs Topuria</button>
+        <button type="button" class="chip" data-a="Jon Jones" data-b="Alex Pereira">Jones vs Pereira</button>
+        <button type="button" class="chip" data-a="Khamzat Chimaev" data-b="Dricus Du Plessis">Chimaev vs Du Plessis</button>
+        <button type="button" class="chip" data-a="Khabib Nurmagomedov" data-b="Charles Oliveira">Khabib vs Oliveira</button>
+      </div>
+    </section>
+
+    <section class="card selector-card" aria-label="Fighter selection">
+      <form id="matchup-form" autocomplete="off">
+        <div class="corners-grid">
+          <!-- Fighter 1 (Red Corner) -->
+          <div class="corner-box corner-red">
+            <label for="fighter-a-input" class="corner-label">
+              <span class="corner-badge badge-red">Red Corner</span>
+              First Fighter
+            </label>
+            <div class="combo-wrap">
+              <input
+                id="fighter-a-input"
+                type="text"
+                class="fighter-input"
+                placeholder="Search first fighter (e.g. Islam Makhachev)..."
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="fighter-a-list"
+              />
+              <button type="button" class="clear-btn" data-clear="a" aria-label="Clear first fighter" hidden>&times;</button>
+              <ul id="fighter-a-list" class="dropdown-list" role="listbox" hidden></ul>
+            </div>
+            <div id="fighter-a-meta" class="fighter-meta">Select a fighter to load career stats</div>
+          </div>
+
+          <!-- Swap Button -->
+          <div class="swap-col">
+            <button type="button" id="swap-btn" class="swap-btn" title="Swap fighters" aria-label="Swap fighters">
+              &#8646;
+            </button>
+          </div>
+
+          <!-- Fighter 2 (Blue Corner) -->
+          <div class="corner-box corner-blue">
+            <label for="fighter-b-input" class="corner-label">
+              <span class="corner-badge badge-blue">Blue Corner</span>
+              Second Fighter
+            </label>
+            <div class="combo-wrap">
+              <input
+                id="fighter-b-input"
+                type="text"
+                class="fighter-input"
+                placeholder="Search second fighter (e.g. Ilia Topuria)..."
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="fighter-b-list"
+              />
+              <button type="button" class="clear-btn" data-clear="b" aria-label="Clear second fighter" hidden>&times;</button>
+              <ul id="fighter-b-list" class="dropdown-list" role="listbox" hidden></ul>
+            </div>
+            <div id="fighter-b-meta" class="fighter-meta">Select a fighter to load career stats</div>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <label class="toggle-wrap">
+            <input type="checkbox" id="title-bout-toggle" />
+            <span>Title Bout (5 Rounds)</span>
+          </label>
+          <button type="submit" id="predict-btn" class="predict-btn" disabled>
+            Predict Outcome
+          </button>
+        </div>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <!-- Outcome Presentation -->
+    <section id="result-section" class="card result-card" aria-live="polite" hidden>
+      <div class="result-header">
+        <div>
+          <p class="eyebrow">Predicted Winner</p>
+          <h2 id="winner-name" class="winner-name">-</h2>
+        </div>
+        <div class="result-badges">
+          <span id="confidence-badge" class="confidence-badge">-</span>
+          <span id="division-badge" class="division-badge">-</span>
+        </div>
+      </div>
+
+      <!-- Win Probability Bar -->
+      <div class="prob-block">
+        <div class="prob-labels">
+          <div class="prob-side prob-side-red">
+            <span id="bar-name-a" class="bar-fighter-name">Fighter A</span>
+            <span id="bar-pct-a" class="bar-pct">50.0%</span>
+          </div>
+          <div class="prob-side prob-side-blue">
+            <span id="bar-pct-b" class="bar-pct">50.0%</span>
+            <span id="bar-name-b" class="bar-fighter-name">Fighter B</span>
+          </div>
+        </div>
+        <div class="prob-track" role="img" aria-label="Predicted win probability split">
+          <div id="prob-fill-a" class="prob-fill prob-fill-red" style="width: 50%"></div>
+          <div id="prob-fill-b" class="prob-fill prob-fill-blue" style="width: 50%"></div>
+        </div>
+      </div>
+
+      <div class="details-grid">
+        <!-- Top ML Drivers -->
+        <div class="detail-panel">
+          <h3 class="panel-title">Top Factors</h3>
+          <p class="panel-sub">Main stats driving the prediction</p>
+          <div id="factors-list" class="factors-list"></div>
+        </div>
+
+        <!-- Tale of the Tape -->
+        <div class="detail-panel">
+          <h3 class="panel-title">Tale of the Tape</h3>
+          <p class="panel-sub">Latest career stats and Elo ratings</p>
+          <table class="tape-table">
+            <thead>
+              <tr>
+                <th id="tape-th-a" class="col-red">Fighter A</th>
+                <th class="col-mid">Metric</th>
+                <th id="tape-th-b" class="col-blue">Fighter B</th>
+              </tr>
+            </thead>
+            <tbody id="tape-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p id="model-footer-note" class="footer-note">
+        Logistic Regression trained on UFC fight data (1994-2025).
+      </p>
+      <div class="footer-links">
+        <a href="report/UFC_Fight_Outcome_Prediction_Report.pdf" download="UFC_Fight_Outcome_Prediction_Report.pdf">Project Report (PDF)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
